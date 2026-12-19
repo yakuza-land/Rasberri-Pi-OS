@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server hoster</title>
+<meta name="description" content="Server hoster: бесплатный хостинг сайта на GitHub Pages. Как загрузить файлы, включить публикацию и подключить свой домен.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232fb5aa' stroke-width='2'%3E%3Crect x='3' y='3' width='18' height='7' rx='1.5'/%3E%3Crect x='3' y='14' width='18' height='7' rx='1.5'/%3E%3Cpath d='M7 6.5h.01M7 17.5h.01' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --wall-1:#0c161a; --wall-2:#040709;
+  --panel:#0f1a1f; --panel-ink:#cfe0e3;
+  --win:#0b1317; --win-ink:#cfe0e3; --win-line:#1c2f36; --muted:#7f959b;
+  --term:#04080a; --term-ink:#b9ced2; --term-user:#3a9d93; --term-path:#4f7f99;
+  --accent:#0d5a60; --accent-ink:#e8f5f5; --led:#2fb5aa;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;font:16px/1.6 var(--sans);color:var(--win-ink);
+  background:linear-gradient(160deg,var(--wall-1),var(--wall-2)) fixed;padding-top:44px}
+a{color:inherit}
+:focus-visible{outline:3px solid #2fb5aa;outline-offset:2px}
+
+/* верхняя панель */
+.panel{position:fixed;inset:0 0 auto 0;height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;
+  background:var(--panel);color:var(--panel-ink);border-bottom:1px solid rgba(0,0,0,.6);z-index:5}
+.panel .logo{display:flex;align-items:center;gap:8px;font-weight:600;text-decoration:none;padding:4px 8px;border-radius:4px}
+.panel .logo:hover{background:rgba(255,255,255,.07)}
+.panel nav{display:flex;gap:2px;margin-left:8px}
+.panel nav a{padding:4px 10px;border-radius:4px;text-decoration:none;font-size:15px}
+.panel nav a:hover{background:rgba(255,255,255,.07)}
+.panel time{margin-left:auto;font-variant-numeric:tabular-nums;font-size:15px;padding-right:4px}
+@media (max-width:560px){.panel nav{display:none}}
+
+main{max-width:880px;margin:0 auto;padding:40px 16px 56px}
+
+/* окна */
+.window{background:var(--win);border:1px solid var(--win-line);border-radius:8px;overflow:hidden;
+  box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.titlebar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);color:var(--panel-ink);
+  font-size:14px;border-bottom:1px solid var(--win-line)}
+.titlebar .btns{margin-left:auto;display:flex;gap:6px}
+.titlebar .btns i{width:12px;height:12px;border-radius:50%;background:var(--win-line);display:block}
+.titlebar .btns i:last-child{background:var(--accent)}
+
+.hero{margin-bottom:28px}
+.terminal{background:var(--term);color:var(--term-ink);font:15px/1.55 var(--mono);padding:18px 18px 22px;
+  min-height:280px;white-space:pre-wrap;word-break:break-word;margin:0}
+.u{color:var(--term-user)} .p{color:var(--term-path)} .b{color:#4fd1c5;font-weight:700}
+.cursor{display:inline-block;width:.6em;height:1.1em;background:var(--term-ink);vertical-align:-2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cursor{animation:none}}
+
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.1;margin:0 0 .4em;letter-spacing:-.02em}
+.lead{margin:0;color:var(--muted);font-size:1.1rem;max-width:56ch}
+.intro{padding:24px 22px 26px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-block;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600;
+  border:1px solid var(--win-line);background:var(--panel);color:var(--panel-ink)}
+.btn:hover{filter:brightness(1.25)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:14px;padding:18px 22px;border-top:1px solid var(--win-line)}
+.steps li:first-child{border-top:0}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+  display:grid;place-items:center;font-weight:700}
+.steps h3{margin:0 0 2px;font-size:1.05rem}
+.steps p{margin:0;color:var(--muted)}
+code{font:.92em var(--mono);background:rgba(127,127,127,.18);padding:1px 6px;border-radius:4px}
+#start{margin-top:28px;scroll-margin-top:60px}
+footer{margin-top:28px;text-align:center;color:var(--muted);font-size:14px}
+footer a{color:var(--win-ink)}
+</style>
+</head>
+<body>
+
+<header class="panel">
+  <a class="logo" href="#top" aria-label="На главную">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><circle cx="7" cy="6.5" r="1" fill="var(--led)" stroke="none"/><circle cx="7" cy="17.5" r="1" fill="var(--led)" stroke="none"/><path d="M12 6.5h6M12 17.5h6" stroke-linecap="round"/></svg>
+    Server hoster
+  </a>
+  <nav aria-label="Разделы">
+    <a href="#start">Быстрый старт</a>
+    <a href="https://github.com/yakuza-land/Rasberri-Pi-OS">GitHub</a>
+  </nav>
+  <time id="clock" datetime=""></time>
+</header>
+
+<main id="top">
+  <section class="window hero" aria-label="Терминал">
+    <div class="titlebar"><span>user@server-hoster: ~</span><span class="btns" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <pre class="terminal" id="term" aria-live="polite"></pre>
+  </section>
+
+  <section class="window intro">
+    <h1>Server hoster</h1>
+    <p class="lead">Бесплатный хостинг на GitHub Pages. Сайт работает круглосуточно, даже когда ваш компьютер выключен.</p>
+    <div class="actions">
+      <a class="btn main" href="#start">Быстрый старт</a>
+      <a class="btn" href="https://github.com/yakuza-land/Rasberri-Pi-OS">Открыть репозиторий</a>
+    </div>
+  </section>
+
+  <section class="window" id="start">
+    <div class="titlebar"><span>Быстрый старт</span><span class="btns" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <ol class="steps">
+      <li><div><h3>Включите публикацию</h3><p>Откройте Settings → Pages, выберите ветку <code>main</code> и нажмите Save.</p></div></li>
+      <li><div><h3>Подключите домен</h3><p>Укажите свой домен в поле Custom domain и добавьте CNAME-запись у регистратора.</p></div></li>
+    </ol>
+  </section>
+
+  <footer>Исходники: <a href="https://github.com/yakuza-land/Rasberri-Pi-OS">github.com/yakuza-land/Rasberri-Pi-OS</a></footer>
+</main>
+
+<script>
+(function(){
+  // часы в панели
+  var clock=document.getElementById('clock');
+  function tick(){
+    var d=new Date();
+    clock.textContent=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    clock.setAttribute('datetime',d.toISOString());
+  }
+  tick(); setInterval(tick,15000);
+
+  // терминал: команды печатаются по символам
+  var term=document.getElementById('term');
+  var prompt='<span class="u">user@server-hoster</span>:<span class="p">~</span> $ ';
+  var script=[
+    {cmd:'hostname',out:'server-hoster'},
+    {cmd:'curl -sI https://yakuza-land.github.io | head -n1',out:'HTTP/2 200'},
+    {cmd:'echo "Сайт работает"',out:'<span class="b">Сайт работает</span>'}
+  ];
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var html='';
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+  function render(extra){term.innerHTML=html+extra+'<span class="cursor"></span>'}
+
+  if(reduce){
+    script.forEach(function(s){html+=prompt+esc(s.cmd)+'\n'+s.out+'\n'});
+    html+=prompt; render(''); return;
+  }
+  var i=0;
+  function next(){
+    if(i>=script.length){html+=prompt; render(''); return;}
+    var s=script[i], n=0;
+    (function type(){
+      render(prompt+esc(s.cmd.slice(0,n)));
+      if(n++<s.cmd.length){setTimeout(type,45)}
+      else{setTimeout(function(){html+=prompt+esc(s.cmd)+'\n'+s.out+'\n';i++;next()},350)}
+    })();
+  }
+  next();
+})();
+</script>
+</body>
+</html>
